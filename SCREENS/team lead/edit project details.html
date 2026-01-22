@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProjEx - Edit Project Details</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- RESET & BASE STYLES --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { height: 100vh; width: 100%; background-color: #f3f4f6; display: flex; overflow: hidden; }
+
+        /* --- SIDEBAR --- */
+        .sidebar { width: 260px; background-color: #ffffff; border-right: 1px solid #e5e7eb; display: flex; flex-direction: column; padding: 20px; }
+        .brand { display: flex; align-items: center; gap: 12px; font-size: 1.5rem; font-weight: 700; color: #1e40af; margin-bottom: 40px; padding-left: 10px; }
+        .brand svg { width: 32px; height: 32px; fill: #1e40af; }
+        .nav-links { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+        .nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 15px; border-radius: 10px; color: #64748b; text-decoration: none; font-weight: 500; transition: all 0.2s; cursor: pointer; }
+        .nav-item:hover, .nav-item.active { background-color: #eff6ff; color: #2563EB; }
+        .nav-item svg { width: 20px; height: 20px; fill: currentColor; }
+
+        /* --- MAIN CONTENT AREA --- */
+        .main-content { flex: 1; display: flex; flex-direction: column; overflow-y: auto; }
+
+        /* --- TOP BAR --- */
+        .top-bar { height: 70px; background-color: white; border-bottom: 1px solid #e5e7eb; display: flex; align-items: center; justify-content: space-between; padding: 0 30px; }
+        .breadcrumb { font-size: 0.9rem; color: #64748b; display: flex; align-items: center; gap: 8px; }
+        .breadcrumb a { text-decoration: none; color: #64748b; }
+        .breadcrumb a:hover { color: #2563EB; }
+        .breadcrumb span { font-weight: 600; color: #1e293b; }
+        .user-profile { display: flex; align-items: center; gap: 15px; }
+        .user-info { text-align: right; }
+        .user-name { display: block; font-weight: 600; color: #1e293b; font-size: 0.9rem; }
+        .user-role { font-size: 0.75rem; color: #64748b; }
+        .avatar { width: 40px; height: 40px; background-color: #bfdbfe; color: #1d4ed8; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+
+        /* --- EDIT FORM CONTENT --- */
+        .form-container {
+            max-width: 800px;
+            margin: 40px auto;
+            width: 90%;
+        }
+
+        .back-link {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: #64748b;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+        
+        .back-link:hover { color: #2563EB; }
+
+        .form-card {
+            background: white;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            padding: 40px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .form-header { margin-bottom: 30px; border-bottom: 1px solid #f1f5f9; padding-bottom: 20px; }
+        .form-header h1 { font-size: 1.5rem; color: #1e293b; margin-bottom: 5px; }
+        .form-header p { color: #64748b; font-size: 0.9rem; }
+
+        .input-group { margin-bottom: 25px; }
+        .input-group label { display: block; margin-bottom: 8px; color: #334155; font-weight: 600; font-size: 0.9rem; }
+        
+        .input-control { 
+            width: 100%; 
+            padding: 12px 16px; 
+            border: 1px solid #e2e8f0; 
+            border-radius: 10px; 
+            font-size: 0.95rem; 
+            color: #1e293b; 
+            outline: none; 
+            transition: border-color 0.2s; 
+            background: white; 
+            font-family: 'Inter', sans-serif; 
+        }
+        .input-control:focus { border-color: #2563EB; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+        textarea.input-control { resize: vertical; min-height: 120px; }
+
+        .grid-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+        /* GitHub Repo Styling */
+        .repo-input-wrapper { display: flex; align-items: center; position: relative; }
+        .repo-icon { position: absolute; left: 16px; width: 20px; height: 20px; fill: #64748b; }
+        .repo-input { padding-left: 45px; }
+
+        /* Buttons */
+        .form-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #f1f5f9; }
+        
+        .btn-cancel { padding: 12px 24px; border-radius: 8px; background: white; border: 1px solid #cbd5e1; color: #475569; font-weight: 600; cursor: pointer; }
+        .btn-save { padding: 12px 24px; border-radius: 8px; background: #2563EB; color: white; border: none; font-weight: 600; cursor: pointer; box-shadow: 0 4px 6px rgba(37, 99, 235, 0.2); }
+        .btn-save:hover { background: #1d4ed8; }
+        
+        .btn-archive { color: #dc2626; background: none; border: none; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; font-size: 0.9rem; }
+        .btn-archive:hover { text-decoration: underline; }
+
+        /* Helper Text */
+        .helper-text { font-size: 0.8rem; color: #94a3b8; margin-top: 6px; }
+
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <div class="brand">
+            <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zm0 9l2.5-1.25L12 8.5l-2.5 1.25L12 11zm0 2.5l-5-2.5-5 2.5L12 22l10-8.5-5-2.5-5 2.5z"/></svg>
+            ProjEx
+        </div>
+        <ul class="nav-links">
+            <li><a href="team_lead_dashboard.html" class="nav-item">Dashboard</a></li>
+            <li><a href="projects_screen.html" class="nav-item active">Projects</a></li>
+        </ul>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+        <!-- TOP BAR -->
+        <div class="top-bar">
+            <div class="breadcrumb">
+                <a href="projects_screen.html">Projects</a>
+                <svg style="width:14px;height:14px" viewBox="0 0 24 24"><path fill="currentColor" d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+                <a href="running_project_screen.html">E-Commerce App</a>
+                <svg style="width:14px;height:14px" viewBox="0 0 24 24"><path fill="currentColor" d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+                <span>Edit Details</span>
+            </div>
+            <div class="user-profile">
+                <div class="user-info"><span class="user-name">Shujaat</span><span class="user-role">Team Lead</span></div>
+                <div class="avatar">SK</div>
+            </div>
+        </div>
+
+        <!-- EDIT FORM -->
+        <div class="form-container">
+            <a href="running_project_screen.html" class="back-link">← Cancel & Back to Dashboard</a>
+            
+            <div class="form-card">
+                <div class="form-header">
+                    <h1>Edit Project Details</h1>
+                    <p>Update general settings for <strong>"E-Commerce App (FYP)"</strong></p>
+                </div>
+
+                <form>
+                    <!-- Project Name -->
+                    <div class="input-group">
+                        <label>Project Name</label>
+                        <input type="text" class="input-control" value="E-Commerce App (FYP)">
+                    </div>
+
+                    <!-- Description -->
+                    <div class="input-group">
+                        <label>Description</label>
+                        <textarea class="input-control">A full-stack e-commerce platform with AI recommendation engine. Hosted on Firebase with Flutter frontend. Includes Admin panel and Driver app.</textarea>
+                    </div>
+
+                    <div class="grid-row">
+                        <!-- Status -->
+                        <div class="input-group">
+                            <label>Project Status</label>
+                            <select class="input-control">
+                                <option selected>Active</option>
+                                <option>Planning</option>
+                                <option>On Hold</option>
+                                <option>Completed</option>
+                            </select>
+                        </div>
+
+                        <!-- Visibility -->
+                        <div class="input-group">
+                            <label>Visibility</label>
+                            <select class="input-control">
+                                <option selected>Private (Team Only)</option>
+                                <option>Public (Organization)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid-row">
+                        <!-- Start Date -->
+                        <div class="input-group">
+                            <label>Start Date</label>
+                            <input type="date" class="input-control" value="2025-09-01">
+                        </div>
+
+                        <!-- End Date -->
+                        <div class="input-group">
+                            <label>Target End Date</label>
+                            <input type="date" class="input-control" value="2025-11-20">
+                        </div>
+                    </div>
+
+                    <!-- GitHub Repo -->
+                    <div class="input-group">
+                        <label>GitHub Repository</label>
+                        <div class="repo-input-wrapper">
+                            <svg class="repo-icon" viewBox="0 0 24 24"><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.83 1.24 1.83 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.3-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.8 5.63-5.48 5.92.44.38.82 1.13.82 2.27v3.37c0 .31.22.7.83.58A12 12 0 0 0 12 .3"/></svg>
+                            <input type="url" class="input-control repo-input" value="https://github.com/shujaat/ecommerce">
+                        </div>
+                        <p class="helper-text">Changing this will reset commit tracking stats.</p>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn-archive">
+                            <svg style="width:16px;height:16px" fill="currentColor" viewBox="0 0 24 24"><path d="M20.54 5.23l-1.39-1.68C18.88 3.21 18.47 3 18 3H6c-.47 0-.88.21-1.16.55L3.46 5.23C3.17 5.57 3 6.02 3 6.5V19c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6.5c0-.48-.17-.93-.46-1.27zM6.24 5h11.52l.83 1H5.42l.82-1zM5 19V8h14v11H5zm11-5.5l-4 4-4-4 1.41-1.41L11 13.67V10h2v3.67l1.59-1.59L16 13.5z"/></svg>
+                            Archive Project
+                        </button>
+                        
+                        <div style="display:flex; gap:15px;">
+                            <button type="button" class="btn-cancel" onclick="window.location.href='running_project_screen.html'">Cancel</button>
+                            <button type="submit" class="btn-save">Save Changes</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

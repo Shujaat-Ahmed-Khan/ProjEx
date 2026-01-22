@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProjEx - Edit Task</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- RESET & BASE STYLES --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { height: 100vh; width: 100%; background-color: #f3f4f6; display: flex; overflow: hidden; }
+
+        /* --- SIDEBAR --- */
+        .sidebar { width: 260px; background-color: #ffffff; border-right: 1px solid #e5e7eb; display: flex; flex-direction: column; padding: 20px; }
+        .brand { display: flex; align-items: center; gap: 12px; font-size: 1.5rem; font-weight: 700; color: #1e40af; margin-bottom: 40px; padding-left: 10px; }
+        .brand svg { width: 32px; height: 32px; fill: #1e40af; }
+        .nav-links { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+        .nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 15px; border-radius: 10px; color: #64748b; text-decoration: none; font-weight: 500; transition: all 0.2s; cursor: pointer; }
+        .nav-item:hover, .nav-item.active { background-color: #eff6ff; color: #2563EB; }
+        .nav-item svg { width: 20px; height: 20px; fill: currentColor; }
+
+        /* --- MAIN CONTENT AREA --- */
+        .main-content { flex: 1; display: flex; flex-direction: column; overflow-y: auto; }
+
+        /* --- TOP BAR --- */
+        .top-bar { height: 70px; background-color: white; border-bottom: 1px solid #e5e7eb; display: flex; align-items: center; justify-content: space-between; padding: 0 30px; }
+        .breadcrumb { font-size: 0.9rem; color: #64748b; display: flex; align-items: center; gap: 8px; }
+        .breadcrumb a { text-decoration: none; color: #64748b; }
+        .breadcrumb a:hover { color: #2563EB; }
+        .breadcrumb span { font-weight: 600; color: #1e293b; }
+        .user-profile { display: flex; align-items: center; gap: 15px; }
+        .user-info { text-align: right; }
+        .user-name { display: block; font-weight: 600; color: #1e293b; font-size: 0.9rem; }
+        .user-role { font-size: 0.75rem; color: #64748b; }
+        .avatar { width: 40px; height: 40px; background-color: #bfdbfe; color: #1d4ed8; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+
+        /* --- EDIT FORM CONTENT --- */
+        .form-container {
+            max-width: 800px;
+            margin: 40px auto;
+            width: 90%;
+        }
+
+        .back-link {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: #64748b;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+        
+        .back-link:hover { color: #2563EB; }
+
+        .form-card {
+            background: white;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            padding: 40px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .form-header { margin-bottom: 30px; border-bottom: 1px solid #f1f5f9; padding-bottom: 20px; }
+        .form-header h1 { font-size: 1.5rem; color: #1e293b; margin-bottom: 5px; }
+        .form-header p { color: #64748b; font-size: 0.9rem; }
+
+        .input-group { margin-bottom: 25px; }
+        .input-group label { display: block; margin-bottom: 8px; color: #334155; font-weight: 600; font-size: 0.9rem; }
+        .input-wrapper { position: relative; }
+        .input-control { width: 100%; padding: 12px 16px; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 0.95rem; color: #1e293b; outline: none; transition: border-color 0.2s; background: white; font-family: 'Inter', sans-serif; }
+        .input-control:focus { border-color: #2563EB; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+        textarea.input-control { resize: vertical; min-height: 100px; }
+
+        .grid-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+        /* Dependency Tags */
+        .dep-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+        .dep-tag { background: #f1f5f9; padding: 4px 10px; border-radius: 15px; font-size: 0.8rem; color: #475569; display: flex; align-items: center; gap: 6px; border: 1px solid #cbd5e1; }
+        .dep-remove { cursor: pointer; font-weight: bold; color: #94a3b8; }
+        .dep-remove:hover { color: #ef4444; }
+
+        /* Buttons */
+        .form-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #f1f5f9; }
+        
+        .btn-cancel { padding: 12px 24px; border-radius: 8px; background: white; border: 1px solid #cbd5e1; color: #475569; font-weight: 600; cursor: pointer; }
+        .btn-save { padding: 12px 24px; border-radius: 8px; background: #2563EB; color: white; border: none; font-weight: 600; cursor: pointer; box-shadow: 0 4px 6px rgba(37, 99, 235, 0.2); }
+        .btn-save:hover { background: #1d4ed8; }
+        
+        .btn-delete { color: #dc2626; background: none; border: none; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; font-size: 0.9rem; }
+        .btn-delete:hover { text-decoration: underline; }
+
+        /* Alert Box */
+        .alert-box { background: #fff7ed; border: 1px solid #ffedd5; color: #9a3412; padding: 12px; border-radius: 8px; font-size: 0.85rem; display: flex; align-items: center; gap: 10px; margin-bottom: 25px; }
+
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <div class="brand">
+            <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zm0 9l2.5-1.25L12 8.5l-2.5 1.25L12 11zm0 2.5l-5-2.5-5 2.5L12 22l10-8.5-5-2.5-5 2.5z"/></svg>
+            ProjEx
+        </div>
+        <ul class="nav-links">
+            <li><a href="team_lead_dashboard.html" class="nav-item">
+                <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+                Dashboard
+            </a></li>
+            <li><a href="projects_screen.html" class="nav-item active">
+                <svg viewBox="0 0 24 24"><path d="M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-6 0h-4V4h4v2z"/></svg>
+                Projects
+            </a></li>
+        </ul>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+        <!-- TOP BAR -->
+        <div class="top-bar">
+            <div class="breadcrumb">
+                <a href="projects_screen.html">Projects</a>
+                <svg style="width:14px;height:14px" viewBox="0 0 24 24"><path fill="currentColor" d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+                <a href="running_project_screen.html">E-Commerce App</a>
+                <svg style="width:14px;height:14px" viewBox="0 0 24 24"><path fill="currentColor" d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+                <a href="manage_tasks_screen.html">Manage Tasks</a>
+                <svg style="width:14px;height:14px" viewBox="0 0 24 24"><path fill="currentColor" d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+                <span>Edit Task #T12</span>
+            </div>
+            <div class="user-profile">
+                <div class="user-info"><span class="user-name">Shujaat</span><span class="user-role">Team Lead</span></div>
+                <div class="avatar">SK</div>
+            </div>
+        </div>
+
+        <!-- EDIT FORM -->
+        <div class="form-container">
+            <a href="manage_tasks_screen.html" class="back-link">← Cancel & Back to Task List</a>
+            
+            <div class="form-card">
+                <div class="form-header">
+                    <h1>Edit Task Details</h1>
+                    <p>Update properties for <strong>"Integrate Stripe Payment Gateway"</strong></p>
+                </div>
+
+                <!-- Warning for Dependencies -->
+                <div class="alert-box">
+                    <svg style="width:20px;height:20px" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+                    <span><strong>Note:</strong> Changing priority or dependencies may trigger a re-schedule of dependent tasks.</span>
+                </div>
+
+                <form>
+                    <!-- Title -->
+                    <div class="input-group">
+                        <label>Task Title</label>
+                        <input type="text" class="input-control" value="Integrate Stripe Payment Gateway">
+                    </div>
+
+                    <!-- Description -->
+                    <div class="input-group">
+                        <label>Description</label>
+                        <textarea class="input-control">Implement Stripe API for credit card processing. Ensure PCI compliance handling and webhook setup for successful payment events.</textarea>
+                    </div>
+
+                    <div class="grid-row">
+                        <!-- Assignee -->
+                        <div class="input-group">
+                            <label>Assigned To</label>
+                            <select class="input-control">
+                                <option>Shujaat (You)</option>
+                                <option>Sarah Lee</option>
+                                <option>John Doe</option>
+                            </select>
+                        </div>
+
+                        <!-- Priority -->
+                        <div class="input-group">
+                            <label>Priority</label>
+                            <select class="input-control">
+                                <option selected>High</option>
+                                <option>Medium</option>
+                                <option>Low</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid-row">
+                        <!-- Status -->
+                        <div class="input-group">
+                            <label>Current Status</label>
+                            <select class="input-control">
+                                <option>Pending</option>
+                                <option selected>In Progress</option>
+                                <option>Completed</option>
+                                <option>Blocked</option>
+                            </select>
+                        </div>
+
+                        <!-- Due Date -->
+                        <div class="input-group">
+                            <label>Due Date</label>
+                            <input type="date" class="input-control" value="2025-11-20">
+                        </div>
+                    </div>
+
+                    <!-- Dependencies -->
+                    <div class="input-group">
+                        <label>Dependencies (Prerequisites)</label>
+                        <select class="input-control" style="margin-bottom:5px;">
+                            <option value="" disabled selected>+ Add Dependency</option>
+                            <option>Task #2: API Setup</option>
+                            <option>Task #3: UI Mockups</option>
+                        </select>
+                        
+                        <div class="dep-tags">
+                            <div class="dep-tag">
+                                Task #2: API Setup
+                                <span class="dep-remove">×</span>
+                            </div>
+                            <div class="dep-tag">
+                                Task #8: Env Variables
+                                <span class="dep-remove">×</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn-delete">
+                            <svg style="width:16px;height:16px" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                            Delete Task
+                        </button>
+                        
+                        <div style="display:flex; gap:15px;">
+                            <button type="button" class="btn-cancel" onclick="window.location.href='manage_tasks_screen.html'">Cancel</button>
+                            <button type="submit" class="btn-save">Save Changes</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

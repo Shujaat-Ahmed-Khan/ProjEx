@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProjEx - The Future of Project Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800;900&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        /* --- CORE SETTINGS --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            /* Pure Black Theme */
+            background-color: #000000;
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- BACKGROUND FX --- */
+        .bg-grid {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            /* Subtle grid on black background */
+            background-image: 
+                linear-gradient(rgba(30, 30, 30, 0.5) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(30, 30, 30, 0.5) 1px, transparent 1px);
+            background-size: 60px 60px;
+            z-index: 0;
+            mask-image: radial-gradient(circle at center, black 40%, transparent 90%);
+        }
+
+        .glow-spot {
+            position: absolute;
+            width: 800px;
+            height: 800px;
+            /* Very faint blue glow just to separate layers */
+            background: radial-gradient(circle, rgba(37, 99, 235, 0.05) 0%, transparent 70%);
+            border-radius: 50%;
+            top: -300px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 0;
+            animation: pulse 6s infinite alternate;
+        }
+        
+        /* --- STANDEE CONTAINER --- */
+        .standee-container {
+            width: 100%;
+            max-width: 600px;
+            height: 100%;
+            max-height: 1000px;
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        /* --- TOP SECTION --- */
+        .brand-title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 5rem;
+            font-weight: 900;
+            letter-spacing: -2px;
+            color: #ffffff;
+            /* Sharp White text */
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .tagline {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: #cccccc; /* Light Grey */
+            text-transform: uppercase;
+            margin-bottom: 50px;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .tagline::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            /* White Line */
+            background: #ffffff;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        /* --- HERO (FLOATING UI) --- */
+        .hero-stage {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            perspective: 1000px;
+            margin-bottom: 60px;
+        }
+
+        .glass-ui {
+            width: 90%;
+            height: 100%;
+            /* Pitch Black Glass */
+            background: rgba(10, 10, 10, 0.8);
+            border: 1px solid rgba(50, 50, 50, 0.8);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-radius: 24px;
+            position: absolute;
+            left: 5%;
+            transform: rotateX(10deg) rotateY(-5deg);
+            /* Deep Shadow */
+            box-shadow: 
+                0 30px 60px rgba(0, 0, 0, 1),
+                0 0 0 1px rgba(255,255,255,0.05) inset;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        /* Fake UI Elements */
+        .ui-header { height: 40px; background: rgba(20, 20, 20, 0.9); border-bottom: 1px solid rgba(50, 50, 50, 0.5); display: flex; align-items: center; padding: 0 15px; gap: 8px; }
+        .ui-dot { width: 10px; height: 10px; border-radius: 50%; }
+        .ui-body { flex: 1; padding: 20px; display: grid; grid-template-columns: 1fr 2fr; gap: 15px; }
+        .ui-col-1 { display: flex; flex-direction: column; gap: 10px; }
+        
+        .ui-bar { height: 8px; background: rgba(50, 50, 50, 0.5); border-radius: 4px; width: 100%; }
+        
+        /* Stats Card inside UI */
+        .ui-card { background: rgba(20, 20, 20, 0.5); border: 1px solid rgba(50, 50, 50, 0.5); border-radius: 12px; height: 80px; position: relative; overflow: hidden; }
+        
+        /* Animated Graph Line */
+        .ui-graph { position: absolute; bottom: 0; left: 0; width: 100%; height: 40px; }
+        .graph-path { stroke: #ffffff; stroke-width: 2; fill: none; stroke-dasharray: 100; animation: draw 3s linear infinite; }
+
+        /* Floating Feature Icons - Stark Black & White with single accent */
+        .orbit-icon {
+            position: absolute;
+            width: 64px;
+            height: 64px;
+            background: #000000;
+            border: 1px solid rgba(100, 100, 100, 0.5);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+            z-index: 20;
+        }
+
+        .icon-1 { top: -20px; left: 0; color: #ffffff; animation: floatIcon 4s ease-in-out infinite 0s; box-shadow: 0 0 15px rgba(255, 255, 255, 0.1); }
+        .icon-2 { top: -20px; right: 0; color: #ffffff; animation: floatIcon 4s ease-in-out infinite 1s; box-shadow: 0 0 15px rgba(255, 255, 255, 0.1); }
+        .icon-3 { bottom: -20px; left: 0; color: #ffffff; animation: floatIcon 4s ease-in-out infinite 2s; }
+        .icon-4 { bottom: -20px; right: 0; color: #ffffff; animation: floatIcon 4s ease-in-out infinite 3s; }
+
+        /* --- BOTTOM SECTION --- */
+        .headline {
+            font-size: 1.8rem;
+            font-weight: 800;
+            line-height: 1.3;
+            margin-bottom: 40px;
+            max-width: 90%;
+            color: #ffffff;
+        }
+        .headline span { color: #cccccc; text-shadow: none; border-bottom: 2px solid white; }
+
+        .cta-btn {
+            background: #ffffff;
+            color: #000000;
+            font-size: 1.2rem;
+            font-weight: 800;
+            padding: 18px 40px;
+            border-radius: 50px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border: 2px solid white;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .cta-btn:hover {
+            background: #000000;
+            color: #ffffff;
+            box-shadow: 0 0 40px rgba(255, 255, 255, 0.3);
+        }
+
+        /* --- ANIMATIONS --- */
+        @keyframes float {
+            0%, 100% { transform: rotateX(10deg) rotateY(-5deg) translateY(0); }
+            50% { transform: rotateX(10deg) rotateY(-5deg) translateY(-20px); }
+        }
+        @keyframes floatIcon {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        @keyframes pulse {
+            0% { opacity: 0.1; transform: translateX(-50%) scale(1); }
+            100% { opacity: 0.3; transform: translateX(-50%) scale(1.1); }
+        }
+        @keyframes draw {
+            0% { stroke-dashoffset: 100; }
+            100% { stroke-dashoffset: 0; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="bg-grid"></div>
+    <div class="glow-spot"></div>
+
+    <div class="standee-container">
+        
+        <!-- TOP: LOGO -->
+        <h1 class="brand-title">ProjEx</h1>
+        <div class="tagline">Stop Managing. Start Executing.</div>
+
+        <!-- CENTER: HERO UI -->
+        <div class="hero-stage">
+            
+            <!-- Floating Feature Icons (All White/Black) -->
+            <div class="orbit-icon icon-1">
+                <!-- Algo Icon -->
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+            </div>
+            <div class="orbit-icon icon-2">
+                <!-- GitHub Icon -->
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.61-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+            </div>
+            <div class="orbit-icon icon-3">
+                <!-- AI Icon -->
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2z"></path></svg>
+            </div>
+            <div class="orbit-icon icon-4">
+                <!-- Workflow Icon -->
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+            </div>
+
+            <!-- The Dark Glass UI Card -->
+            <div class="glass-ui">
+                <div class="ui-header">
+                    <div class="ui-dot" style="background:#555"></div>
+                    <div class="ui-dot" style="background:#777"></div>
+                    <div class="ui-dot" style="background:#999"></div>
+                </div>
+                <div class="ui-body">
+                    <div class="ui-col-1">
+                        <div class="ui-card" style="height:100px; display:flex; align-items:center; justify-content:center; color:#ffffff; font-weight:800; font-size:1.5rem; border-color:rgba(255, 255, 255, 0.1); background:rgba(255, 255, 255, 0.05);">
+                            98% <span style="font-size:0.6rem; color:#888; margin-left:5px;">HEALTH</span>
+                        </div>
+                        <div class="ui-bar" style="width:80%"></div>
+                        <div class="ui-bar" style="width:60%"></div>
+                        <div class="ui-bar" style="width:90%"></div>
+                    </div>
+                    <div class="ui-col-2" style="display:flex; flex-direction:column; gap:10px;">
+                        <div class="ui-card">
+                            <!-- White Graph Line -->
+                            <svg class="ui-graph" viewBox="0 0 100 40" preserveAspectRatio="none">
+                                <path class="graph-path" d="M0 30 Q 20 10 40 25 T 100 15" />
+                            </svg>
+                        </div>
+                        <div class="ui-card" style="background:rgba(255, 255, 255, 0.05); border:1px solid rgba(255, 255, 255, 0.1);">
+                            <div style="padding:10px; font-size:0.7rem; color:#ccc;">
+                                <strong>System:</strong> Cycle Detection Complete.<br>
+                                Schedule Optimized.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BOTTOM: CTA -->
+        <h2 class="headline">The First <span>Algorithm-Driven</span><br> Project Manager</h2>
+        
+        <button class="cta-btn">Experience The Demo</button>
+
+    </div>
+
+</body>
+</html>

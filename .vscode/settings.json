@@ -1,0 +1,6 @@
+{
+    "cmake.sourceDirectory": "C:/Projects/ProjEx/projex/linux",
+    "chat.tools.terminal.autoApprove": {
+        "flutter": true
+    }
+}

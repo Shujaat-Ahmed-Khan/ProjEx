@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProjEx - Project Team</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- RESET & BASE STYLES --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { height: 100vh; width: 100%; background-color: #f3f4f6; display: flex; overflow: hidden; }
+
+        /* --- SIDEBAR --- */
+        .sidebar { width: 260px; background-color: #ffffff; border-right: 1px solid #e5e7eb; display: flex; flex-direction: column; padding: 20px; }
+        .brand { display: flex; align-items: center; gap: 12px; font-size: 1.5rem; font-weight: 700; color: #1e40af; margin-bottom: 40px; padding-left: 10px; }
+        .brand svg { width: 32px; height: 32px; fill: #1e40af; }
+        .nav-links { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+        .nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 15px; border-radius: 10px; color: #64748b; text-decoration: none; font-weight: 500; transition: all 0.2s; cursor: pointer; }
+        .nav-item:hover, .nav-item.active { background-color: #eff6ff; color: #2563EB; }
+        .nav-item svg { width: 20px; height: 20px; fill: currentColor; }
+
+        /* --- MAIN CONTENT AREA --- */
+        .main-content { flex: 1; display: flex; flex-direction: column; overflow-y: auto; }
+
+        /* --- TOP BAR --- */
+        .top-bar { height: 70px; background-color: white; border-bottom: 1px solid #e5e7eb; display: flex; align-items: center; justify-content: space-between; padding: 0 30px; }
+        .breadcrumb { font-size: 0.9rem; color: #64748b; display: flex; align-items: center; gap: 8px; }
+        .breadcrumb a { text-decoration: none; color: #64748b; }
+        .breadcrumb a:hover { color: #2563EB; }
+        .breadcrumb span { font-weight: 600; color: #1e293b; }
+        .user-profile { display: flex; align-items: center; gap: 15px; }
+        .user-info { text-align: right; }
+        .user-name { display: block; font-weight: 600; color: #1e293b; font-size: 0.9rem; }
+        .user-role { font-size: 0.75rem; color: #64748b; }
+        .avatar { width: 40px; height: 40px; background-color: #bfdbfe; color: #1d4ed8; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+
+        /* --- TEAM GRID CONTENT --- */
+        .page-container {
+            padding: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .back-link {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: #64748b;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+        .back-link:hover { color: #2563EB; }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 30px;
+        }
+        .header-content h1 { font-size: 1.8rem; color: #1e293b; margin-bottom: 5px; }
+        .header-content p { color: #64748b; font-size: 0.95rem; }
+
+        /* GRID LAYOUT */
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        /* MEMBER CARD */
+        .member-card {
+            background: white;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+        }
+        .member-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+        }
+
+        .card-menu-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 50%;
+        }
+        .card-menu-btn:hover { background: #f1f5f9; color: #475569; }
+
+        .mc-avatar {
+            width: 80px; height: 80px; border-radius: 50%; background: #e2e8f0;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; font-weight: 700; color: white; margin-bottom: 15px;
+            border: 3px solid white; box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        .bg-1 { background: #3b82f6; } .bg-2 { background: #ef4444; } .bg-3 { background: #eab308; } .bg-4 { background: #10b981; }
+
+        .mc-name { font-size: 1.1rem; font-weight: 600; color: #1e293b; margin-bottom: 4px; }
+        .mc-email { font-size: 0.85rem; color: #64748b; margin-bottom: 15px; }
+
+        .role-badge {
+            font-size: 0.75rem; padding: 4px 12px; border-radius: 20px; font-weight: 600; margin-bottom: 20px; display: inline-block;
+        }
+        .role-lead { background: #dbeafe; color: #1e40af; }
+        .role-member { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
+        .role-supervisor { background: #fef9c3; color: #854d0e; }
+
+        .mc-actions {
+            width: 100%;
+            padding-top: 15px;
+            border-top: 1px solid #f1f5f9;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .action-btn {
+            font-size: 0.8rem;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            border: 1px solid transparent;
+        }
+        .btn-edit { background: white; border-color: #cbd5e1; color: #475569; }
+        .btn-edit:hover { border-color: #2563EB; color: #2563EB; }
+        .btn-remove { background: #fef2f2; color: #dc2626; }
+        .btn-remove:hover { background: #fee2e2; }
+
+        /* ADD MEMBER CARD */
+        .add-card {
+            background: #f8fafc;
+            border: 2px dashed #cbd5e1;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 280px;
+            cursor: pointer;
+            color: #64748b;
+            transition: all 0.2s;
+        }
+        .add-card:hover { border-color: #2563EB; background: #eff6ff; color: #2563EB; }
+        .add-icon { width: 48px; height: 48px; margin-bottom: 15px; }
+        .add-text { font-weight: 600; font-size: 1rem; }
+
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <div class="brand">
+            <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zm0 9l2.5-1.25L12 8.5l-2.5 1.25L12 11zm0 2.5l-5-2.5-5 2.5L12 22l10-8.5-5-2.5-5 2.5z"/></svg>
+            ProjEx
+        </div>
+        <ul class="nav-links">
+            <li><a href="team_lead_dashboard.html" class="nav-item">Dashboard</a></li>
+            <li><a href="projects_screen.html" class="nav-item active">Projects</a></li>
+        </ul>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+        <!-- TOP BAR -->
+        <div class="top-bar">
+            <div class="breadcrumb">
+                <a href="projects_screen.html">Projects</a>
+                <svg style="width:14px;height:14px" viewBox="0 0 24 24"><path fill="currentColor" d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+                <a href="running_project_screen.html">E-Commerce App</a>
+                <svg style="width:14px;height:14px" viewBox="0 0 24 24"><path fill="currentColor" d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+                <span>Team</span>
+            </div>
+            <div class="user-profile">
+                <div class="user-info"><span class="user-name">Shujaat</span><span class="user-role">Team Lead</span></div>
+                <div class="avatar">SK</div>
+            </div>
+        </div>
+
+        <div class="page-container">
+            <a href="running_project_screen.html" class="back-link">← Back to Dashboard</a>
+            
+            <div class="page-header">
+                <div class="header-content">
+                    <h1>Project Team</h1>
+                    <p>Manage members for <strong>E-Commerce App (FYP)</strong></p>
+                </div>
+            </div>
+
+            <div class="team-grid">
+                
+                <!-- Add New Member Card -->
+                <div class="add-card" onclick="window.location.href='invite_member_screen.html'">
+                    <svg class="add-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                    <span class="add-text">Add New Member</span>
+                </div>
+
+                <!-- Member 1 (Lead) -->
+                <div class="member-card">
+                    <div class="mc-avatar bg-1">SK</div>
+                    <h3 class="mc-name">Shujaat Khan</h3>
+                    <p class="mc-email">shujaat@example.com</p>
+                    <span class="role-badge role-lead">Team Lead (Owner)</span>
+                    <div class="mc-actions">
+                        <span style="font-size:0.8rem; color:#94a3b8; padding:6px;">Cannot Manage Self</span>
+                    </div>
+                </div>
+
+                <!-- Member 2 -->
+                <div class="member-card">
+                    <button class="card-menu-btn">⋮</button>
+                    <div class="mc-avatar bg-2">AR</div>
+                    <h3 class="mc-name">Abdul Rehman</h3>
+                    <p class="mc-email">ar@example.com</p>
+                    <span class="role-badge role-member">Backend Dev</span>
+                    <div class="mc-actions">
+                        <button class="action-btn btn-edit">Change Role</button>
+                        <button class="action-btn btn-remove">Remove</button>
+                    </div>
+                </div>
+
+                <!-- Member 3 -->
+                <div class="member-card">
+                    <button class="card-menu-btn">⋮</button>
+                    <div class="mc-avatar bg-3">JD</div>
+                    <h3 class="mc-name">Sunnan Singh</h3>
+                    <p class="mc-email">ss@example.com</p>
+                    <span class="role-badge role-member">Frontend Dev</span>
+                    <div class="mc-actions">
+                        <button class="action-btn btn-edit">Change Role</button>
+                        <button class="action-btn btn-remove">Remove</button>
+                    </div>
+                </div>
+
+                <!-- Member 4 -->
+                <div class="member-card">
+                    <button class="card-menu-btn">⋮</button>
+                    <div class="mc-avatar bg-4">AK</div>
+                    <h3 class="mc-name">Abuzar Khan</h3>
+                    <p class="mc-email">mike@example.com</p>
+                    <span class="role-badge role-supervisor">Supervisor</span>
+                    <div class="mc-actions">
+                        <button class="action-btn btn-edit">Change Role</button>
+                        <button class="action-btn btn-remove">Remove</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
